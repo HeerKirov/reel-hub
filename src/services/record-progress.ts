@@ -270,6 +270,8 @@ export async function updateLatestProgress(projectId: string, ordinal: number, f
         const newStartTime: Date | null | undefined = validate.data.startTime !== undefined ? validate.data.startTime : undefined
         let newEndTime: Date | null | undefined = validate.data.endTime ? validate.data.endTime : undefined
         let newStatus: RecordStatus | undefined = validate.data.status !== undefined && validate.data.status !== progress.status ? validate.data.status : undefined
+        // 已放弃的进度在不改变status时保持放弃状态与已看集数，只更新时间等信息
+        const keepDropped = progress.status === RecordStatus.DROPPED && newStatus === undefined
 
         // start/end 基础范围校验
         if(newStartTime !== null && newStartTime !== undefined && newEndTime !== undefined && newStartTime.getTime() >= newEndTime.getTime()) {
@@ -298,7 +300,7 @@ export async function updateLatestProgress(projectId: string, ordinal: number, f
             const episodePublishedNum = project.episodePublishedNum!
             const episodeFullyPublished = project.episodePublishedNum !== null && episodeTotalNum > 0 && episodePublishedNum >= episodeTotalNum
 
-            if(newStatus === undefined) {
+            if(newStatus === undefined && !keepDropped) {
                 const rawWatchedNum = validate.data.episodeWatchedNum !== undefined ? (validate.data.episodeWatchedNum ?? 0) : (progress.episodeWatchedNum ?? 0)
 
                 // 如果用户把 endTime 从 null 设置成非 null => 试图把进度置为完成
@@ -345,7 +347,7 @@ export async function updateLatestProgress(projectId: string, ordinal: number, f
                 return err(exceptionReject("Only dropped progress can be set to watching"))
             }
             newEndTime = null
-        }else if(newEndTime !== undefined || newEpisodeWatchedNum !== undefined) {
+        }else if(!keepDropped && (newEndTime !== undefined || newEpisodeWatchedNum !== undefined)) {
             newStatus = getRecordStatus(record.progressCount, newEndTime ?? null, project.episodeTotalNum, newEpisodeWatchedNum ?? progress.episodeWatchedNum ?? null)
         }
 
@@ -369,7 +371,7 @@ export async function updateLatestProgress(projectId: string, ordinal: number, f
 
         // 更新 record 缓存字段（最新进度=最后一条进度）
         const newRecordStatus = newStatus ?? (
-            isEpisodeType && (newEndTime !== undefined || newEpisodeWatchedNum !== undefined) ?
+            !keepDropped && isEpisodeType && (newEndTime !== undefined || newEpisodeWatchedNum !== undefined) ?
             getRecordStatus(record.progressCount, newEndTime ?? null, project.episodeTotalNum, newEpisodeWatchedNum ?? progress.episodeWatchedNum ?? null) 
             : undefined
         )
