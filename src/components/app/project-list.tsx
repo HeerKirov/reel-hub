@@ -89,7 +89,7 @@ function FilterPanel<P extends CommonSearchParams>({ searchParams, type, filterP
                     title={<><Icon><RiPriceTag3Line/></Icon> 标签</>} 
                     header={<TagFilterHeader searchParams={searchParams}/>} 
                     clear={{paramName: "tag", searchParams}}>
-                    <TagPicker/>
+                    <TagPicker type={type}/>
                 </SidePanel.FilterStackCollapseItem>
                 <SidePanel.FilterStackCollapseItem 
                     title={<><Icon><RiUser2Line/></Icon> STAFF</>} 

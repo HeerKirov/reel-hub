@@ -194,13 +194,14 @@ function runDeleteForKind<TListFilter extends ProjectListFilter, TForm extends P
                 if(!removeResult.ok) return err(removeResult.err)
             }
 
-            await prisma.project.delete({ where: { id } })
             await prisma.projectStaffRelation.deleteMany({ where: { projectId: id } })
             await prisma.projectTagRelation.deleteMany({ where: { projectId: id } })
-            await prisma.record.deleteMany({ where: { projectId: id } })
             await prisma.recordProgress.deleteMany({ where: { projectId: id } })
+            await prisma.record.deleteMany({ where: { projectId: id } })
             await prisma.purchase.deleteMany({ where: { projectId: id } })
+            await prisma.purchaseSummary.deleteMany({ where: { projectId: id } })
             await prisma.comment.deleteMany({ where: { projectId: id } })
+            await prisma.project.delete({ where: { id } })
             return ok(undefined)
         }) as Promise<Result<void, E>>
     }

@@ -71,7 +71,8 @@ export function toWeekdayTableTime(dateInput: Date, timeZone: string, now?: Date
 
     // 深夜档：用偏移后时刻的时分 + nightDelay，得到 24 点制（如周日 0 点 → 周六 24:00）
     const displayH = adj.h + (nightDelay || 0)
-    const suffix = adj.y !== nowParts.y ? "" : `${fmt(displayH)}:${fmt(adj.min)}`
+    // 跨年的长日期格式不显示时间；本周/下周的格式即使跨年也需要显示时间
+    const suffix = diff >= 14 && adj.y !== nowParts.y ? "" : `${fmt(displayH)}:${fmt(adj.min)}`
 
     return prefix + suffix
 }

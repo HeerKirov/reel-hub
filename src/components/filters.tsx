@@ -9,6 +9,7 @@ import { TagEditor } from "@/components/editor"
 import { listTags } from "@/services/tag"
 import { listStaffs } from "@/services/staff"
 import { unwrapQueryResult } from "@/helpers/result"
+import { ProjectType } from "@/constants/project"
 
 export interface SearchBoxProps extends SystemStyleObject {
     value?: string | null
@@ -123,7 +124,7 @@ export const PublishTimePicker = memo(function PublishTimePicker(props: PublishT
     )
 })
 
-export const TagPicker = memo(function TagPicker() {
+export const TagPicker = memo(function TagPicker({ type }: { type: ProjectType }) {
     const searchParamName = "tag"
     const router = useRouter()
     const searchParams = useSearchParams()
@@ -138,7 +139,7 @@ export const TagPicker = memo(function TagPicker() {
     }
 
     const search = async (text: string) => {
-        const result = await listTags({search: text, type: "ANIME"})
+        const result = await listTags({search: text, type})
         const { data, error } = unwrapQueryResult(result)
         return error ? [] : data.list.map(i => i.name)
     }
